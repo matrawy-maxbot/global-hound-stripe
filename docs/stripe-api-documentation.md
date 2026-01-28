@@ -1,73 +1,73 @@
-# 📚 توثيق Stripe API - دليل المستخدم الشامل
+# 📚 Stripe API Documentation - Comprehensive User Guide
 
-## فهرس المحتويات
+## Table of Contents
 
-1. [نظرة عامة](#نظرة-عامة)
-2. [إعداد البيئة](#إعداد-البيئة)
-3. [البنية الأساسية](#البنية-الأساسية)
-4. [مسارات الـ API](#مسارات-الـ-api)
-   - [Config Routes](#1-config-routes---الإعدادات)
-   - [Customer Routes](#2-customer-routes---العملاء)
-   - [Payment Routes](#3-payment-routes---المدفوعات)
-   - [Subscription Routes](#4-subscription-routes---الاشتراكات)
-   - [Checkout Routes](#5-checkout-routes---صفحة-الدفع)
-   - [Refund Routes](#6-refund-routes---الاستردادات)
-   - [Balance Routes](#7-balance-routes---الرصيد)
-   - [Webhook Routes](#8-webhook-routes---أحداث-stripe)
-   - [Health Routes](#9-health-routes---فحص-صحة-النظام)
-5. [أنواع البيانات](#أنواع-البيانات)
-6. [الأخطاء الشائعة](#الأخطاء-الشائعة)
-7. [أمثلة عملية](#أمثلة-عملية)
+1. [Overview](#overview)
+2. [Environment Setup](#environment-setup)
+3. [Core Architecture](#core-architecture)
+4. [API Routes](#api-routes)
+   - [Config Routes](#1-config-routes---configuration)
+   - [Customer Routes](#2-customer-routes---customers)
+   - [Payment Routes](#3-payment-routes---payments)
+   - [Subscription Routes](#4-subscription-routes---subscriptions)
+   - [Checkout Routes](#5-checkout-routes---checkout-page)
+   - [Refund Routes](#6-refund-routes---refunds)
+   - [Balance Routes](#7-balance-routes---balance)
+   - [Webhook Routes](#8-webhook-routes---stripe-events)
+   - [Health Routes](#9-health-routes---system-health-check)
+5. [Data Types](#data-types)
+6. [Common Errors](#common-errors)
+7. [Practical Examples](#practical-examples)
 
 ---
 
-## نظرة عامة
+## Overview
 
-هذا المشروع هو خادم Node.js/Express يوفر واجهة برمجية (API) متكاملة للتعامل مع Stripe للمدفوعات. يدعم:
+This project is a Node.js/Express server that provides a comprehensive API interface for handling Stripe payments. It supports:
 
-- ✅ إدارة العملاء (Customers)
-- ✅ معالجة المدفوعات (Payment Intents)
-- ✅ إدارة الاشتراكات (Subscriptions)
-- ✅ صفحات الدفع (Checkout Sessions)
-- ✅ الاستردادات (Refunds)
-- ✅ مراقبة الرصيد (Balance)
-- ✅ أحداث Webhook
-- ✅ فحص صحة النظام (Health Checks)
+- ✅ Customer Management (Customers)
+- ✅ Payment Processing (Payment Intents)
+- ✅ Subscription Management (Subscriptions)
+- ✅ Checkout Pages (Checkout Sessions)
+- ✅ Refunds
+- ✅ Balance Monitoring (Balance)
+- ✅ Webhook Events
+- ✅ System Health Checks
 
-### الـ Base URL
+### Base URL
 
 ```
 http://localhost:4242/api
 ```
 
-### العملات المدعومة
+### Supported Currencies
 
-| العملة | الرمز |
-|--------|-------|
-| الدولار الأمريكي | `usd` |
-| اليورو | `eur` |
-| الجنيه الإسترليني | `gbp` |
-| الين الياباني | `jpy` |
-| الدولار الكندي | `cad` |
-| الدولار الأسترالي | `aud` |
-| الفرنك السويسري | `chf` |
-| الكرونة السويدية | `sek` |
-| الكرونة النرويجية | `nok` |
-| الكرونة الدنماركية | `dkk` |
+| Currency | Code |
+|----------|------|
+| US Dollar | `usd` |
+| Euro | `eur` |
+| British Pound | `gbp` |
+| Japanese Yen | `jpy` |
+| Canadian Dollar | `cad` |
+| Australian Dollar | `aud` |
+| Swiss Franc | `chf` |
+| Swedish Krona | `sek` |
+| Norwegian Krone | `nok` |
+| Danish Krone | `dkk` |
 
-### طرق الدفع المدعومة
+### Supported Payment Methods
 
-- `card` - بطاقات الائتمان/الخصم
-- `us_bank_account` - الحسابات البنكية الأمريكية
-- `sepa_debit` - الخصم المباشر SEPA
-- `ideal` - iDEAL (هولندا)
-- `bancontact` - Bancontact (بلجيكا)
+- `card` - Credit/Debit Cards
+- `us_bank_account` - US Bank Accounts
+- `sepa_debit` - SEPA Direct Debit
+- `ideal` - iDEAL (Netherlands)
+- `bancontact` - Bancontact (Belgium)
 
 ---
 
-## إعداد البيئة
+## Environment Setup
 
-### ملف `.env` المطلوب
+### Required `.env` File
 
 ```env
 # Stripe keys
@@ -81,7 +81,7 @@ NODE_ENV=development
 CORS_ORIGIN=http://localhost:3000,http://localhost:3003
 STATIC_DIR=public
 
-# Redis (اختياري)
+# Redis (Optional)
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_PASSWORD=
@@ -90,45 +90,45 @@ REDIS_DB=0
 
 ---
 
-## البنية الأساسية
+## Core Architecture
 
-### هيكل المسارات
+### Routes Structure
 
 ```
 /api
-├── /config          → إعدادات Stripe والأسعار
-├── /customers       → إدارة العملاء
-├── /payments        → معالجة المدفوعات
-├── /subscriptions   → إدارة الاشتراكات
-├── /checkout        → جلسات الدفع
-├── /refunds         → الاستردادات
-├── /balance         → معاملات الرصيد
-├── /webhooks        → أحداث Stripe
-├── /health          → فحص صحة النظام
-└── /metrics         → مقاييس الأداء
+├── /config          → Stripe settings and prices
+├── /customers       → Customer management
+├── /payments        → Payment processing
+├── /subscriptions   → Subscription management
+├── /checkout        → Checkout sessions
+├── /refunds         → Refunds
+├── /balance         → Balance transactions
+├── /webhooks        → Stripe events
+├── /health          → System health check
+└── /metrics         → Performance metrics
 ```
 
 ### Rate Limiting
 
-| المسار | الحد |
-|--------|------|
+| Route | Limit |
+|-------|-------|
 | `/config`, `/balance` | General Limiter |
 | `/customers` | Registration Limiter |
 | `/payments`, `/subscriptions`, `/refunds`, `/checkout` | Payment Limiter |
 | `/webhooks` | Webhook Limiter |
-| `/health` | بدون حد |
+| `/health` | No Limit |
 
 ---
 
-## مسارات الـ API
+## API Routes
 
-## 1. Config Routes - الإعدادات
+## 1. Config Routes - Configuration
 
 ### `GET /api/config`
 
-**الوصف:** الحصول على المفتاح العام والأسعار المتاحة
+**Description:** Get the publishable key and available prices
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "publishableKey": "pk_test_xxx",
@@ -148,15 +148,15 @@ REDIS_DB=0
 
 ### `GET /api/config/prices`
 
-**الوصف:** الحصول على قائمة الأسعار فقط
+**Description:** Get the list of prices only
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `limit` | number | 20 | عدد النتائج |
-| `active` | boolean | true | الأسعار النشطة فقط |
+| `limit` | number | 20 | Number of results |
+| `active` | boolean | true | Active prices only |
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "prices": [...],
@@ -168,15 +168,15 @@ REDIS_DB=0
 
 ### `GET /api/config/products`
 
-**الوصف:** الحصول على قائمة المنتجات
+**Description:** Get the list of products
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `limit` | number | 20 | عدد النتائج |
-| `active` | boolean | true | المنتجات النشطة فقط |
+| `limit` | number | 20 | Number of results |
+| `active` | boolean | true | Active products only |
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "products": [...],
@@ -186,24 +186,24 @@ REDIS_DB=0
 
 ---
 
-## 2. Customer Routes - العملاء
+## 2. Customer Routes - Customers
 
 ### `POST /api/customers`
 
-**الوصف:** إنشاء عميل جديد
+**Description:** Create a new customer
 
 **Request Body:**
 ```json
 {
   "email": "user@example.com",
-  "name": "اسم العميل",
+  "name": "Customer Name",
   "phone": "+1234567890",
-  "description": "وصف العميل",
+  "description": "Customer description",
   "address": {
-    "line1": "عنوان السطر 1",
-    "line2": "عنوان السطر 2",
-    "city": "المدينة",
-    "state": "المنطقة",
+    "line1": "Address Line 1",
+    "line2": "Address Line 2",
+    "city": "City",
+    "state": "State",
     "postalCode": "12345",
     "country": "US"
   },
@@ -215,15 +215,15 @@ REDIS_DB=0
 
 **Required Fields:** `email`
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "customer": {
     "id": "cus_xxx",
     "email": "user@example.com",
-    "name": "اسم العميل",
+    "name": "Customer Name",
     "phone": "+1234567890",
-    "description": "وصف العميل",
+    "description": "Customer description",
     "address": { ... },
     "metadata": { ... },
     "defaultPaymentMethod": null,
@@ -236,17 +236,17 @@ REDIS_DB=0
 }
 ```
 
-**ملاحظة:** يتم حفظ `customer.id` تلقائياً في Cookie باسم `customer`
+**Note:** The `customer.id` is automatically saved in a Cookie named `customer`
 
 ---
 
 ### `GET /api/customers/:customerId`
 
-**الوصف:** الحصول على بيانات عميل محدد
+**Description:** Get a specific customer's data
 
-**المصادقة:** يتطلب Ownership Validation (العميل نفسه فقط)
+**Authentication:** Requires Ownership Validation (customer themselves only)
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "customer": { ... }
@@ -257,18 +257,18 @@ REDIS_DB=0
 
 ### `GET /api/customers`
 
-**الوصف:** الحصول على قائمة العملاء
+**Description:** Get the list of customers
 
-**المصادقة:** يتطلب صلاحيات Admin
+**Authentication:** Requires Admin permissions
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `limit` | number | 20 | عدد النتائج |
-| `starting_after` | string | - | للصفحات التالية |
-| `email` | string | - | فلترة بالبريد الإلكتروني |
+| `limit` | number | 20 | Number of results |
+| `starting_after` | string | - | For pagination |
+| `email` | string | - | Filter by email |
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "customers": [...],
@@ -280,9 +280,9 @@ REDIS_DB=0
 
 ### `GET /api/customers/me`
 
-**الوصف:** الحصول على بيانات العميل الحالي من Cookie
+**Description:** Get the current customer's data from Cookie
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "customer": { ... }
@@ -293,17 +293,17 @@ REDIS_DB=0
 
 ### `PUT /api/customers/:customerId`
 
-**الوصف:** تحديث بيانات عميل
+**Description:** Update customer data
 
-**المصادقة:** يتطلب Ownership Validation
+**Authentication:** Requires Ownership Validation
 
 **Request Body:**
 ```json
 {
   "email": "new@example.com",
-  "name": "الاسم الجديد",
+  "name": "New Name",
   "phone": "+1234567890",
-  "description": "وصف جديد",
+  "description": "New description",
   "address": { ... },
   "metadata": { ... }
 }
@@ -313,11 +313,11 @@ REDIS_DB=0
 
 ### `DELETE /api/customers/:customerId`
 
-**الوصف:** حذف عميل
+**Description:** Delete a customer
 
-**المصادقة:** يتطلب Ownership Validation
+**Authentication:** Requires Ownership Validation
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "id": "cus_xxx",
@@ -329,16 +329,16 @@ REDIS_DB=0
 
 ### `GET /api/customers/:customerId/payment-methods`
 
-**الوصف:** الحصول على طرق الدفع للعميل
+**Description:** Get the customer's payment methods
 
-**المصادقة:** يتطلب Ownership Validation
+**Authentication:** Requires Ownership Validation
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `type` | string | "card" | نوع طريقة الدفع |
+| `type` | string | "card" | Payment method type |
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "paymentMethods": [
@@ -360,9 +360,9 @@ REDIS_DB=0
 
 ### `POST /api/customers/:customerId/payment-methods`
 
-**الوصف:** ربط طريقة دفع بعميل
+**Description:** Attach a payment method to a customer
 
-**المصادقة:** يتطلب Ownership Validation
+**Authentication:** Requires Ownership Validation
 
 **Request Body:**
 ```json
@@ -376,19 +376,19 @@ REDIS_DB=0
 
 ### `DELETE /api/customers/:customerId/payment-methods/:paymentMethodId`
 
-**الوصف:** فصل طريقة دفع عن عميل
+**Description:** Detach a payment method from a customer
 
-**المصادقة:** يتطلب Ownership Validation
+**Authentication:** Requires Ownership Validation
 
 ---
 
-## 3. Payment Routes - المدفوعات
+## 3. Payment Routes - Payments
 
 ### `POST /api/payments/intents`
 
-**الوصف:** إنشاء Payment Intent جديد
+**Description:** Create a new Payment Intent
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -396,7 +396,7 @@ REDIS_DB=0
   "amount": 1000,
   "currency": "usd",
   "paymentMethodTypes": ["card"],
-  "description": "وصف الدفعة",
+  "description": "Payment description",
   "metadata": { "orderId": "123" },
   "receiptEmail": "user@example.com",
   "captureMethod": "automatic",
@@ -406,15 +406,15 @@ REDIS_DB=0
 
 **Required Fields:** `amount`, `currency`
 
-**قيم `captureMethod`:**
-- `automatic` - التقاط تلقائي (افتراضي)
-- `manual` - التقاط يدوي
+**`captureMethod` Values:**
+- `automatic` - Automatic capture (default)
+- `manual` - Manual capture
 
-**قيم `setupFutureUsage`:**
-- `on_session` - استخدام مستقبلي عندما يكون العميل موجوداً
-- `off_session` - استخدام مستقبلي بدون وجود العميل
+**`setupFutureUsage` Values:**
+- `on_session` - Future usage when customer is present
+- `off_session` - Future usage without customer presence
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "paymentIntent": {
@@ -427,7 +427,7 @@ REDIS_DB=0
     "clientSecret": "pi_xxx_secret_xxx",
     "customerId": "cus_xxx",
     "paymentMethodId": null,
-    "description": "وصف الدفعة",
+    "description": "Payment description",
     "metadata": { ... },
     "receiptEmail": "user@example.com",
     "captureMethod": "automatic",
@@ -449,7 +449,7 @@ REDIS_DB=0
 
 ### `POST /api/payments/simple`
 
-**الوصف:** إنشاء Payment Intent بسيط (للاستخدام السريع)
+**Description:** Create a simple Payment Intent (for quick usage)
 
 **Request Body:**
 ```json
@@ -463,36 +463,36 @@ REDIS_DB=0
 
 ### `GET /api/payments/intents/:paymentIntentId`
 
-**الوصف:** الحصول على تفاصيل Payment Intent
+**Description:** Get Payment Intent details
 
-**المصادقة:** يتطلب التحقق من ملكية الـ Payment Intent
+**Authentication:** Requires Payment Intent ownership verification
 
 ---
 
 ### `GET /api/payments/intents`
 
-**الوصف:** الحصول على قائمة Payment Intents
+**Description:** Get the list of Payment Intents
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `limit` | number | 20 | عدد النتائج |
-| `starting_after` | string | - | للصفحات التالية |
+| `limit` | number | 20 | Number of results |
+| `starting_after` | string | - | For pagination |
 
 ---
 
 ### `PUT /api/payments/intents/:paymentIntentId`
 
-**الوصف:** تحديث Payment Intent
+**Description:** Update a Payment Intent
 
-**المصادقة:** يتطلب التحقق من ملكية الـ Payment Intent
+**Authentication:** Requires Payment Intent ownership verification
 
 **Request Body:**
 ```json
 {
   "amount": 2000,
   "currency": "usd",
-  "description": "وصف محدث",
+  "description": "Updated description",
   "metadata": { ... },
   "receiptEmail": "new@example.com"
 }
@@ -502,9 +502,9 @@ REDIS_DB=0
 
 ### `POST /api/payments/intents/:paymentIntentId/confirm`
 
-**الوصف:** تأكيد Payment Intent
+**Description:** Confirm a Payment Intent
 
-**المصادقة:** يتطلب التحقق من ملكية الـ Payment Intent
+**Authentication:** Requires Payment Intent ownership verification
 
 **Request Body:**
 ```json
@@ -520,9 +520,9 @@ REDIS_DB=0
 
 ### `POST /api/payments/intents/:paymentIntentId/capture`
 
-**الوصف:** التقاط Payment Intent (للـ Manual Capture فقط)
+**Description:** Capture a Payment Intent (for Manual Capture only)
 
-**المصادقة:** يتطلب التحقق من ملكية الـ Payment Intent
+**Authentication:** Requires Payment Intent ownership verification
 
 **Request Body:**
 ```json
@@ -531,15 +531,15 @@ REDIS_DB=0
 }
 ```
 
-**ملاحظة:** `amountToCapture` اختياري، إذا لم يُحدد يتم التقاط المبلغ الكامل
+**Note:** `amountToCapture` is optional; if not specified, the full amount will be captured
 
 ---
 
 ### `POST /api/payments/intents/:paymentIntentId/cancel`
 
-**الوصف:** إلغاء Payment Intent
+**Description:** Cancel a Payment Intent
 
-**المصادقة:** يتطلب التحقق من ملكية الـ Payment Intent
+**Authentication:** Requires Payment Intent ownership verification
 
 **Request Body:**
 ```json
@@ -548,21 +548,21 @@ REDIS_DB=0
 }
 ```
 
-**قيم `cancellationReason`:**
-- `duplicate` - مكرر
-- `fraudulent` - احتيالي
-- `requested_by_customer` - بطلب من العميل
-- `abandoned` - مهجور
+**`cancellationReason` Values:**
+- `duplicate` - Duplicate
+- `fraudulent` - Fraudulent
+- `requested_by_customer` - Requested by customer
+- `abandoned` - Abandoned
 
 ---
 
-## 4. Subscription Routes - الاشتراكات
+## 4. Subscription Routes - Subscriptions
 
 ### `POST /api/subscriptions`
 
-**الوصف:** إنشاء اشتراك جديد
+**Description:** Create a new subscription
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -579,13 +579,13 @@ REDIS_DB=0
 
 **Required Fields:** `priceId`
 
-**قيم `paymentBehavior`:**
-- `default_incomplete` - غير مكتمل افتراضياً (افتراضي)
-- `allow_incomplete` - السماح بعدم الاكتمال
-- `error_if_incomplete` - خطأ إذا غير مكتمل
-- `pending_if_incomplete` - معلق إذا غير مكتمل
+**`paymentBehavior` Values:**
+- `default_incomplete` - Incomplete by default (default)
+- `allow_incomplete` - Allow incomplete
+- `error_if_incomplete` - Error if incomplete
+- `pending_if_incomplete` - Pending if incomplete
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "subscription": {
@@ -618,38 +618,38 @@ REDIS_DB=0
 
 ### `GET /api/subscriptions`
 
-**الوصف:** الحصول على قائمة الاشتراكات للعميل الحالي
+**Description:** Get the list of subscriptions for the current customer
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `status` | string | - | فلترة بالحالة |
-| `limit` | number | 20 | عدد النتائج |
+| `status` | string | - | Filter by status |
+| `limit` | number | 20 | Number of results |
 
-**حالات الاشتراك المتاحة:**
-- `incomplete` - غير مكتمل
-- `incomplete_expired` - منتهي الصلاحية
-- `trialing` - في فترة تجريبية
-- `active` - نشط
-- `past_due` - متأخر السداد
-- `canceled` - ملغي
-- `unpaid` - غير مدفوع
+**Available Subscription Statuses:**
+- `incomplete` - Incomplete
+- `incomplete_expired` - Incomplete Expired
+- `trialing` - In trial period
+- `active` - Active
+- `past_due` - Past Due
+- `canceled` - Canceled
+- `unpaid` - Unpaid
 
 ---
 
 ### `GET /api/subscriptions/:subscriptionId`
 
-**الوصف:** الحصول على تفاصيل اشتراك محدد
+**Description:** Get a specific subscription's details
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 ---
 
 ### `PUT /api/subscriptions/:subscriptionId`
 
-**الوصف:** تحديث اشتراك
+**Description:** Update a subscription
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 **Request Body:**
 ```json
@@ -663,42 +663,42 @@ REDIS_DB=0
 }
 ```
 
-**قيم `prorationBehavior`:**
-- `create_prorations` - إنشاء تناسب (افتراضي)
-- `none` - بدون تناسب
-- `always_invoice` - فوترة دائماً
+**`prorationBehavior` Values:**
+- `create_prorations` - Create prorations (default)
+- `none` - No prorations
+- `always_invoice` - Always invoice
 
 ---
 
 ### `DELETE /api/subscriptions/:subscriptionId`
 
-**الوصف:** إلغاء اشتراك فوراً
+**Description:** Cancel a subscription immediately
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 ---
 
 ### `POST /api/subscriptions/:subscriptionId/cancel-at-period-end`
 
-**الوصف:** إلغاء اشتراك في نهاية الفترة الحالية
+**Description:** Cancel a subscription at the end of the current period
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 ---
 
 ### `POST /api/subscriptions/:subscriptionId/reactivate`
 
-**الوصف:** إعادة تفعيل اشتراك ملغي
+**Description:** Reactivate a canceled subscription
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 ---
 
 ### `POST /api/subscriptions/:subscriptionId/pause`
 
-**الوصف:** إيقاف اشتراك مؤقتاً
+**Description:** Pause a subscription temporarily
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 **Request Body:**
 ```json
@@ -711,45 +711,45 @@ REDIS_DB=0
 
 ### `POST /api/subscriptions/:subscriptionId/resume`
 
-**الوصف:** استئناف اشتراك متوقف
+**Description:** Resume a paused subscription
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 ---
 
 ### `GET /api/subscriptions/:subscriptionId/invoice-preview`
 
-**الوصف:** معاينة الفاتورة القادمة للاشتراك
+**Description:** Preview the upcoming invoice for a subscription
 
-**المصادقة:** يتطلب التحقق من ملكية الاشتراك
+**Authentication:** Requires subscription ownership verification
 
 **Query Parameters:**
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `newPriceId` | string | السعر الجديد للمعاينة |
+| `newPriceId` | string | New price for preview |
 
 ---
 
 ### `GET /api/subscriptions/invoice-preview`
 
-**الوصف:** معاينة الفاتورة (مسار بديل)
+**Description:** Invoice preview (alternative route)
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Query Parameters:**
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `subscriptionId` | string | ✅ | معرف الاشتراك |
-| `newPriceLookupKey` | string | - | مفتاح البحث عن السعر |
-| `priceId` | string | - | معرف السعر |
+| `subscriptionId` | string | ✅ | Subscription ID |
+| `newPriceLookupKey` | string | - | Price lookup key |
+| `priceId` | string | - | Price ID |
 
 ---
 
 ### `POST /api/subscriptions/cancel`
 
-**الوصف:** إلغاء اشتراك (مسار بديل)
+**Description:** Cancel a subscription (alternative route)
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -762,9 +762,9 @@ REDIS_DB=0
 
 ### `POST /api/subscriptions/update`
 
-**الوصف:** تحديث اشتراك (مسار بديل)
+**Description:** Update a subscription (alternative route)
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -776,13 +776,13 @@ REDIS_DB=0
 
 ---
 
-## 5. Checkout Routes - صفحة الدفع
+## 5. Checkout Routes - Checkout Page
 
 ### `POST /api/checkout/subscription`
 
-**الوصف:** إنشاء Checkout Session للاشتراك
+**Description:** Create a Checkout Session for subscription
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -797,7 +797,7 @@ REDIS_DB=0
 
 **Required Fields:** `priceId`
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "sessionId": "cs_xxx",
@@ -809,7 +809,7 @@ REDIS_DB=0
 
 ### `POST /api/checkout/payment`
 
-**الوصف:** إنشاء Checkout Session للدفع لمرة واحدة
+**Description:** Create a Checkout Session for one-time payment
 
 **Request Body:**
 ```json
@@ -831,35 +831,35 @@ REDIS_DB=0
 
 ### `GET /api/checkout/:sessionId`
 
-**الوصف:** الحصول على تفاصيل Checkout Session
+**Description:** Get Checkout Session details
 
 ---
 
 ### `POST /api/checkout/:sessionId/expire`
 
-**الوصف:** إلغاء Checkout Session
+**Description:** Cancel a Checkout Session
 
 ---
 
 ### `GET /api/checkout`
 
-**الوصف:** الحصول على قائمة Checkout Sessions للعميل الحالي
+**Description:** Get the list of Checkout Sessions for the current customer
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `status` | string | - | فلترة بالحالة (`open`, `complete`, `expired`) |
-| `limit` | number | 20 | عدد النتائج |
+| `status` | string | - | Filter by status (`open`, `complete`, `expired`) |
+| `limit` | number | 20 | Number of results |
 
 ---
 
-## 6. Refund Routes - الاستردادات
+## 6. Refund Routes - Refunds
 
 ### `POST /api/refunds`
 
-**الوصف:** إنشاء استرداد جديد
+**Description:** Create a new refund
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -872,14 +872,14 @@ REDIS_DB=0
 }
 ```
 
-**ملاحظة:** يجب توفير `paymentIntentId` أو `chargeId`
+**Note:** Either `paymentIntentId` or `chargeId` must be provided
 
-**قيم `reason`:**
-- `duplicate` - مكرر
-- `fraudulent` - احتيالي
-- `requested_by_customer` - بطلب من العميل
+**`reason` Values:**
+- `duplicate` - Duplicate
+- `fraudulent` - Fraudulent
+- `requested_by_customer` - Requested by customer
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "refund": {
@@ -905,9 +905,9 @@ REDIS_DB=0
 
 ### `POST /api/refunds/full`
 
-**الوصف:** استرداد كامل المبلغ لـ Payment Intent
+**Description:** Full refund for a Payment Intent
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -922,9 +922,9 @@ REDIS_DB=0
 
 ### `POST /api/refunds/partial`
 
-**الوصف:** استرداد جزئي لـ Payment Intent
+**Description:** Partial refund for a Payment Intent
 
-**المصادقة:** يتطلب Customer Cookie
+**Authentication:** Requires Customer Cookie
 
 **Request Body:**
 ```json
@@ -942,13 +942,13 @@ REDIS_DB=0
 
 ### `GET /api/refunds/:refundId`
 
-**الوصف:** الحصول على تفاصيل استرداد
+**Description:** Get refund details
 
 ---
 
 ### `PUT /api/refunds/:refundId`
 
-**الوصف:** تحديث metadata الاسترداد
+**Description:** Update refund metadata
 
 **Request Body:**
 ```json
@@ -961,31 +961,31 @@ REDIS_DB=0
 
 ### `POST /api/refunds/:refundId/cancel`
 
-**الوصف:** إلغاء استرداد معلق
+**Description:** Cancel a pending refund
 
 ---
 
 ### `GET /api/refunds`
 
-**الوصف:** الحصول على قائمة الاستردادات
+**Description:** Get the list of refunds
 
 **Query Parameters:**
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `limit` | number | عدد النتائج |
-| `starting_after` | string | للصفحات التالية |
-| `charge` | string | فلترة بالـ Charge ID |
-| `payment_intent` | string | فلترة بالـ Payment Intent ID |
+| `limit` | number | Number of results |
+| `starting_after` | string | For pagination |
+| `charge` | string | Filter by Charge ID |
+| `payment_intent` | string | Filter by Payment Intent ID |
 
 ---
 
-## 7. Balance Routes - الرصيد
+## 7. Balance Routes - Balance
 
 ### `GET /api/balance`
 
-**الوصف:** الحصول على الرصيد الحالي
+**Description:** Get the current balance
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "balance": {
@@ -1009,63 +1009,63 @@ REDIS_DB=0
 
 ### `GET /api/balance/summary`
 
-**الوصف:** الحصول على ملخص الرصيد حسب العملة
+**Description:** Get balance summary by currency
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `currency` | string | "usd" | العملة |
+| `currency` | string | "usd" | Currency |
 
 ---
 
 ### `GET /api/balance/transactions`
 
-**الوصف:** الحصول على قائمة معاملات الرصيد
+**Description:** Get the list of balance transactions
 
 **Query Parameters:**
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `limit` | number | 20 | عدد النتائج |
-| `starting_after` | string | - | للصفحات التالية |
-| `type` | string | - | نوع المعاملة |
-| `payout` | string | - | فلترة بالـ Payout ID |
+| `limit` | number | 20 | Number of results |
+| `starting_after` | string | - | For pagination |
+| `type` | string | - | Transaction type |
+| `payout` | string | - | Filter by Payout ID |
 
 ---
 
 ### `GET /api/balance/transactions/:transactionId`
 
-**الوصف:** الحصول على تفاصيل معاملة رصيد محددة
+**Description:** Get a specific balance transaction's details
 
 ---
 
 ### `GET /api/balance/stats`
 
-**الوصف:** الحصول على إحصائيات المعاملات
+**Description:** Get transaction statistics
 
 **Query Parameters:**
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `start_date` | string | تاريخ البداية (ISO 8601) |
-| `end_date` | string | تاريخ النهاية (ISO 8601) |
-| `max_records` | number | الحد الأقصى للسجلات (افتراضي: 1000) |
+| `start_date` | string | Start date (ISO 8601) |
+| `end_date` | string | End date (ISO 8601) |
+| `max_records` | number | Maximum records (default: 1000) |
 
 ---
 
-## 8. Webhook Routes - أحداث Stripe
+## 8. Webhook Routes - Stripe Events
 
 ### `POST /api/webhooks`
 
-**الوصف:** معالجة أحداث Stripe Webhook
+**Description:** Handle Stripe Webhook events
 
-**Headers المطلوبة:**
+**Required Headers:**
 ```
 stripe-signature: xxx
 Content-Type: application/json
 ```
 
-**ملاحظة:** هذا المسار يستخدم raw body للتحقق من التوقيع
+**Note:** This route uses raw body for signature verification
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "received": true,
@@ -1074,40 +1074,40 @@ Content-Type: application/json
 }
 ```
 
-### أحداث Webhook المدعومة
+### Supported Webhook Events
 
-| الحدث | الوصف |
-|-------|-------|
-| `invoice.payment_succeeded` | نجاح دفع الفاتورة |
-| `invoice.payment_failed` | فشل دفع الفاتورة |
-| `invoice.finalized` | اكتمال الفاتورة |
-| `invoice.created` | إنشاء فاتورة |
-| `customer.subscription.created` | إنشاء اشتراك |
-| `customer.subscription.updated` | تحديث اشتراك |
-| `customer.subscription.deleted` | حذف اشتراك |
-| `customer.subscription.trial_will_end` | انتهاء الفترة التجريبية |
-| `payment_intent.succeeded` | نجاح الدفع |
-| `payment_intent.payment_failed` | فشل الدفع |
-| `customer.created` | إنشاء عميل |
-| `customer.updated` | تحديث عميل |
-| `payment_method.attached` | ربط طريقة دفع |
-| `payment_method.detached` | فصل طريقة دفع |
+| Event | Description |
+|-------|-------------|
+| `invoice.payment_succeeded` | Invoice payment succeeded |
+| `invoice.payment_failed` | Invoice payment failed |
+| `invoice.finalized` | Invoice finalized |
+| `invoice.created` | Invoice created |
+| `customer.subscription.created` | Subscription created |
+| `customer.subscription.updated` | Subscription updated |
+| `customer.subscription.deleted` | Subscription deleted |
+| `customer.subscription.trial_will_end` | Trial ending |
+| `payment_intent.succeeded` | Payment succeeded |
+| `payment_intent.payment_failed` | Payment failed |
+| `customer.created` | Customer created |
+| `customer.updated` | Customer updated |
+| `payment_method.attached` | Payment method attached |
+| `payment_method.detached` | Payment method detached |
 
 ---
 
 ### `POST /api/webhooks/legacy`
 
-**الوصف:** معالجة Webhook بالطريقة القديمة (للتوافق مع الكود الحالي)
+**Description:** Handle Webhook with legacy method (for backward compatibility)
 
 ---
 
-## 9. Health Routes - فحص صحة النظام
+## 9. Health Routes - System Health Check
 
 ### `GET /api/health`
 
-**الوصف:** فحص صحة النظام السريع
+**Description:** Quick system health check
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "status": "healthy",
@@ -1117,24 +1117,24 @@ Content-Type: application/json
 }
 ```
 
-**حالات الصحة:**
-- `healthy` - النظام سليم
-- `degraded` - أداء منخفض
-- `unhealthy` - النظام غير سليم
+**Health Statuses:**
+- `healthy` - System is healthy
+- `degraded` - Low performance
+- `unhealthy` - System is unhealthy
 
 ---
 
 ### `GET /api/health/full`
 
-**الوصف:** فحص صحة النظام الكامل (يشمل اتصال Stripe)
+**Description:** Full system health check (includes Stripe connection)
 
 ---
 
 ### `GET /api/health/ready`
 
-**الوصف:** فحص جاهزية النظام (Readiness Probe)
+**Description:** System readiness check (Readiness Probe)
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "ready": true
@@ -1145,9 +1145,9 @@ Content-Type: application/json
 
 ### `GET /api/health/live`
 
-**الوصف:** فحص حياة النظام (Liveness Probe)
+**Description:** System liveness check (Liveness Probe)
 
-**الاستجابة:**
+**Response:**
 ```json
 {
   "alive": true,
@@ -1157,77 +1157,77 @@ Content-Type: application/json
 
 ---
 
-## أنواع البيانات
+## Data Types
 
-### حالات Payment Intent
+### Payment Intent Statuses
 
-| الحالة | الوصف |
-|--------|-------|
-| `requires_payment_method` | يتطلب طريقة دفع |
-| `requires_confirmation` | يتطلب تأكيد |
-| `requires_action` | يتطلب إجراء (مثل 3D Secure) |
-| `processing` | قيد المعالجة |
-| `requires_capture` | يتطلب التقاط |
-| `canceled` | ملغي |
-| `succeeded` | ناجح |
+| Status | Description |
+|--------|-------------|
+| `requires_payment_method` | Requires payment method |
+| `requires_confirmation` | Requires confirmation |
+| `requires_action` | Requires action (e.g., 3D Secure) |
+| `processing` | Processing |
+| `requires_capture` | Requires capture |
+| `canceled` | Canceled |
+| `succeeded` | Succeeded |
 
-### حالات الاسترداد
+### Refund Statuses
 
-| الحالة | الوصف |
-|--------|-------|
-| `pending` | معلق |
-| `requires_action` | يتطلب إجراء |
-| `succeeded` | ناجح |
-| `failed` | فشل |
-| `canceled` | ملغي |
+| Status | Description |
+|--------|-------------|
+| `pending` | Pending |
+| `requires_action` | Requires action |
+| `succeeded` | Succeeded |
+| `failed` | Failed |
+| `canceled` | Canceled |
 
 ---
 
-## الأخطاء الشائعة
+## Common Errors
 
-### هيكل الخطأ
+### Error Structure
 
 ```json
 {
   "error": {
-    "message": "وصف الخطأ"
+    "message": "Error description"
   }
 }
 ```
 
-### أكواد HTTP
+### HTTP Codes
 
-| الكود | الوصف |
-|-------|-------|
-| `200` | نجاح |
-| `201` | تم الإنشاء بنجاح |
-| `400` | طلب غير صالح |
-| `401` | غير مصادق |
-| `403` | غير مصرح |
-| `404` | غير موجود |
-| `429` | تجاوز حد الطلبات |
-| `500` | خطأ في الخادم |
-| `503` | الخدمة غير متاحة |
+| Code | Description |
+|------|-------------|
+| `200` | Success |
+| `201` | Created successfully |
+| `400` | Bad request |
+| `401` | Unauthenticated |
+| `403` | Unauthorized |
+| `404` | Not found |
+| `429` | Rate limit exceeded |
+| `500` | Server error |
+| `503` | Service unavailable |
 
 ---
 
-## أمثلة عملية
+## Practical Examples
 
-### 1. تدفق إنشاء عميل ودفعة
+### 1. Customer Creation and Payment Flow
 
 ```javascript
-// 1. إنشاء عميل
+// 1. Create customer
 const customerResponse = await fetch('/api/customers', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     email: 'user@example.com',
-    name: 'محمد أحمد'
+    name: 'John Doe'
   })
 });
 const { customer } = await customerResponse.json();
 
-// 2. إنشاء Payment Intent
+// 2. Create Payment Intent
 const paymentResponse = await fetch('/api/payments/intents', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -1238,7 +1238,7 @@ const paymentResponse = await fetch('/api/payments/intents', {
 });
 const { paymentIntent, clientSecret } = await paymentResponse.json();
 
-// 3. استخدام clientSecret في Stripe Elements
+// 3. Use clientSecret with Stripe Elements
 const stripe = Stripe('pk_test_xxx');
 const { error } = await stripe.confirmCardPayment(clientSecret, {
   payment_method: {
@@ -1247,10 +1247,10 @@ const { error } = await stripe.confirmCardPayment(clientSecret, {
 });
 ```
 
-### 2. تدفق إنشاء اشتراك
+### 2. Subscription Creation Flow
 
 ```javascript
-// 1. إنشاء اشتراك
+// 1. Create subscription
 const subscriptionResponse = await fetch('/api/subscriptions', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -1261,16 +1261,16 @@ const subscriptionResponse = await fetch('/api/subscriptions', {
 });
 const { subscription, clientSecret } = await subscriptionResponse.json();
 
-// 2. إذا كان الاشتراك يتطلب دفع
+// 2. If subscription requires payment
 if (clientSecret) {
   const { error } = await stripe.confirmCardPayment(clientSecret);
 }
 ```
 
-### 3. استخدام Checkout Session
+### 3. Using Checkout Session
 
 ```javascript
-// إنشاء جلسة دفع وتوجيه المستخدم
+// Create checkout session and redirect user
 const checkoutResponse = await fetch('/api/checkout/subscription', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -1280,23 +1280,23 @@ const checkoutResponse = await fetch('/api/checkout/subscription', {
 });
 const { url } = await checkoutResponse.json();
 
-// توجيه المستخدم إلى صفحة Stripe Checkout
+// Redirect user to Stripe Checkout page
 window.location.href = url;
 ```
 
 ---
 
-## ملاحظات هامة
+## Important Notes
 
-1. **المصادقة:** معظم المسارات تتطلب Cookie باسم `customer` يحتوي على معرف العميل في Stripe
-2. **Idempotency:** يتم توليد مفاتيح Idempotency تلقائياً للعمليات الكتابية
-3. **Rate Limiting:** تطبق حدود مختلفة للطلبات حسب نوع المسار
-4. **Webhooks:** يجب تكوين Webhook Secret في متغيرات البيئة للتحقق من التوقيع
-5. **الأمان:** لا تشارك المفتاح السري (Secret Key) أبداً في الـ Frontend
+1. **Authentication:** Most routes require a Cookie named `customer` containing the Stripe customer ID
+2. **Idempotency:** Idempotency keys are automatically generated for write operations
+3. **Rate Limiting:** Different request limits are applied based on route type
+4. **Webhooks:** Webhook Secret must be configured in environment variables for signature verification
+5. **Security:** Never share the Secret Key in the Frontend
 
 ---
 
-## روابط مفيدة
+## Useful Links
 
 - [Stripe API Documentation](https://stripe.com/docs/api)
 - [Stripe Elements](https://stripe.com/docs/stripe-js)
@@ -1306,11 +1306,11 @@ window.location.href = url;
 
 ---
 
-## 🖥️ دليل تكامل Frontend مع Stripe Server
+## 🖥️ Frontend Integration Guide with Stripe Server
 
-هذا القسم يوضح كيفية استخدام Frontend للتواصل مع `stripe_server` بناءً على التطبيق الفعلي المستخدم.
+This section explains how to use the Frontend to communicate with `stripe_server` based on the actual implementation used.
 
-### إعداد البيئة في Frontend
+### Frontend Environment Setup
 
 ```env
 # .env.local
@@ -1318,9 +1318,9 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 NEXT_PUBLIC_API_URL=http://localhost:4242
 ```
 
-### إعداد Stripe Provider
+### Stripe Provider Setup
 
-يجب تغليف التطبيق بـ `StripeProvider` لتوفير Stripe Elements:
+The application must be wrapped with `StripeProvider` to provide Stripe Elements:
 
 ```tsx
 // components/StripeProvider.tsx
@@ -1342,7 +1342,7 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
     const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
     
     if (!publishableKey) {
-      console.error('❌ خطأ: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY غير موجود');
+      console.error('❌ Error: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is missing');
       return;
     }
 
@@ -1351,7 +1351,7 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
   }, []);
 
   if (!stripePromise) {
-    return <div>جاري تحميل نموذج الدفع...</div>;
+    return <div>Loading payment form...</div>;
   }
 
   return (
@@ -1362,7 +1362,7 @@ export const StripeProvider: React.FC<StripeProviderProps> = ({ children }) => {
 };
 ```
 
-### استخدام Provider في Layout
+### Using Provider in Layout
 
 ```tsx
 // app/layout.tsx
@@ -1383,12 +1383,12 @@ export default function RootLayout({ children }) {
 
 ---
 
-## 📱 استخدامات Frontend الكاملة
+## 📱 Complete Frontend Usage Examples
 
-### 1️⃣ تسجيل عميل جديد (Register)
+### 1️⃣ Register New Customer (Register)
 
-**الموقع:** `/register`  
-**الـ API المستخدم:** `POST /api/customers`
+**Location:** `/register`  
+**API Used:** `POST /api/customers`
 
 ```tsx
 'use client';
@@ -1413,7 +1413,7 @@ const Register = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        credentials: 'include', // ✅ مهم جداً: للسماح بإرسال واستقبال الكوكيز
+        credentials: 'include', // ✅ Very important: to allow sending and receiving cookies
         body: JSON.stringify({
           email: email,
         }),
@@ -1422,11 +1422,11 @@ const Register = () => {
       const data = await response.json();
       console.log('Customer created:', data);
       
-      // التحويل إلى صفحة الأسعار بعد التسجيل
+      // Redirect to prices page after registration
       router.push('/prices');
     } catch (error) {
-      console.error('❌ خطأ:', error);
-      setError('حدث خطأ أثناء التسجيل');
+      console.error('❌ Error:', error);
+      setError('An error occurred during registration');
     } finally {
       setLoading(false);
     }
@@ -1441,21 +1441,21 @@ const Register = () => {
         required
       />
       <button type="submit" disabled={loading}>
-        {loading ? 'جاري التسجيل...' : 'التسجيل الآن'}
+        {loading ? 'Registering...' : 'Register Now'}
       </button>
     </form>
   );
 };
 ```
 
-**ملاحظة مهمة:** `credentials: 'include'` ضروري لأن الـ Backend يحفظ `customer.id` في Cookie.
+**Important Note:** `credentials: 'include'` is required because the Backend saves `customer.id` in a Cookie.
 
 ---
 
-### 2️⃣ جلب قائمة الأسعار (Prices)
+### 2️⃣ Fetch Prices List (Prices)
 
-**الموقع:** `/prices`  
-**الـ API المستخدم:** `GET /api/config`
+**Location:** `/prices`  
+**API Used:** `GET /api/config`
 
 ```tsx
 'use client';
@@ -1484,7 +1484,7 @@ const Prices = () => {
         
         setPrices(data.prices);
       } catch (error) {
-        console.error('❌ خطأ في جلب الأسعار:', error);
+        console.error('❌ Error fetching prices:', error);
       } finally {
         setLoading(false);
       }
@@ -1494,7 +1494,7 @@ const Prices = () => {
   }, []);
 
   const handleSubscribe = (priceId: string) => {
-    // التحويل إلى صفحة الاشتراك مع priceId
+    // Redirect to subscription page with priceId
     router.push(`/subscribe?priceId=${priceId}`);
   };
 
@@ -1503,9 +1503,9 @@ const Prices = () => {
       {prices.map((price) => (
         <div key={price.id}>
           <h2>{price.product.name}</h2>
-          <p>${(price.unit_amount / 100).toFixed(2)} / شهر</p>
+          <p>${(price.unit_amount / 100).toFixed(2)} / month</p>
           <button onClick={() => handleSubscribe(price.id)}>
-            اشترك الآن
+            Subscribe Now
           </button>
         </div>
       ))}
@@ -1516,14 +1516,14 @@ const Prices = () => {
 
 ---
 
-### 3️⃣ إنشاء اشتراك وتأكيد الدفع (Subscribe) ⭐
+### 3️⃣ Create Subscription and Confirm Payment (Subscribe) ⭐
 
-**الموقع:** `/subscribe`  
-**الـ APIs المستخدمة:** 
-- `POST /api/subscriptions` (إنشاء اشتراك)
-- `stripe.confirmCardPayment()` (تأكيد الدفع مباشرة مع Stripe)
+**Location:** `/subscribe`  
+**APIs Used:** 
+- `POST /api/subscriptions` (Create subscription)
+- `stripe.confirmCardPayment()` (Confirm payment directly with Stripe)
 
-هذا هو أهم جزء - يوضح كيفية إنشاء اشتراك وتأكيد الدفع:
+This is the most important part - shows how to create a subscription and confirm payment:
 
 ```tsx
 'use client';
@@ -1537,16 +1537,16 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 
 /**
- * تدفق الاشتراك:
- * 1. الحصول على priceId من URL
- * 2. إنشاء Subscription في الـ Backend (يُرجع clientSecret)
- * 3. المستخدم يدخل بيانات البطاقة في CardElement
- * 4. تأكيد الدفع عبر stripe.confirmCardPayment
+ * Subscription Flow:
+ * 1. Get priceId from URL
+ * 2. Create Subscription in Backend (returns clientSecret)
+ * 3. User enters card details in CardElement
+ * 4. Confirm payment via stripe.confirmCardPayment
  * 
- * ملاحظة: استخدام stripe.confirmCardPayment من الـ Frontend آمن لأن:
- * - بيانات البطاقة تذهب مباشرة لـ Stripe (لا تمر عبر خادمنا)
- * - مطلوب لـ 3D Secure authentication
- * - هذا هو النهج الموصى به رسمياً من Stripe
+ * Note: Using stripe.confirmCardPayment from Frontend is safe because:
+ * - Card data goes directly to Stripe (doesn't pass through our server)
+ * - Required for 3D Secure authentication
+ * - This is the officially recommended approach by Stripe
  */
 const Subscribe = () => {
   const router = useRouter();
@@ -1561,14 +1561,14 @@ const Subscribe = () => {
   const [clientSecret, setClientSecret] = useState<string>('');
   const [subscriptionId, setSubscriptionId] = useState<string>('');
 
-  // منع استدعاء الـ API مرتين (React Strict Mode)
+  // Prevent calling API twice (React Strict Mode)
   const subscriptionCreatedRef = useRef<boolean>(false);
 
   const stripe = useStripe();
   const elements = useElements();
 
   // ========================================
-  // الخطوة 1: إنشاء الاشتراك في الـ Backend
+  // Step 1: Create subscription in Backend
   // ========================================
   useEffect(() => {
     if (!priceId) {
@@ -1583,16 +1583,16 @@ const Subscribe = () => {
       subscriptionCreatedRef.current = true;
 
       try {
-        // إنشاء مفتاح فريد للطلب (Idempotency)
+        // Create unique request key (Idempotency)
         const idempotencyKey = `sub_${priceId}_${Date.now()}`;
         
         const response = await fetch('http://localhost:4242/api/subscriptions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Idempotency-Key': idempotencyKey, // لمنع التكرار
+            'Idempotency-Key': idempotencyKey, // To prevent duplication
           },
-          credentials: 'include', // مهم للكوكيز
+          credentials: 'include', // Important for cookies
           body: JSON.stringify({ priceId }),
         });
 
@@ -1600,16 +1600,16 @@ const Subscribe = () => {
 
         if (!response.ok) {
           subscriptionCreatedRef.current = false;
-          throw new Error(data.error?.message || 'فشل في إنشاء الاشتراك');
+          throw new Error(data.error?.message || 'Failed to create subscription');
         }
 
-        // حفظ clientSecret و subscriptionId
+        // Save clientSecret and subscriptionId
         setClientSecret(data.clientSecret);
         setSubscriptionId(data.subscription?.id);
         setIsInitializing(false);
       } catch (err) {
         subscriptionCreatedRef.current = false;
-        setMessages(err instanceof Error ? err.message : 'حدث خطأ');
+        setMessages(err instanceof Error ? err.message : 'An error occurred');
         setIsInitializing(false);
       }
     };
@@ -1618,7 +1618,7 @@ const Subscribe = () => {
   }, [priceId, router]);
 
   // ========================================
-  // الخطوة 2: تأكيد الدفع مباشرة مع Stripe
+  // Step 2: Confirm payment directly with Stripe
   // ========================================
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1628,19 +1628,19 @@ const Subscribe = () => {
     const cardElement = elements?.getElement(CardElement);
 
     if (!cardElement) {
-      setMessages('خطأ: لم يتم العثور على عنصر البطاقة');
+      setMessages('Error: Card element not found');
       setIsLoading(false);
       return;
     }
 
     if (!clientSecret) {
-      setMessages('خطأ: لم يتم الحصول على معلومات الدفع');
+      setMessages('Error: Payment information not received');
       setIsLoading(false);
       return;
     }
 
     try {
-      // ⭐ تأكيد الدفع - بيانات البطاقة تذهب مباشرة لـ Stripe
+      // ⭐ Confirm payment - card data goes directly to Stripe
       const { error, paymentIntent } = await stripe!.confirmCardPayment(clientSecret, {
         payment_method: {
           card: cardElement,
@@ -1652,27 +1652,27 @@ const Subscribe = () => {
 
       if (error) {
         console.error('❌ Payment error:', error);
-        setMessages(error.message || 'حدث خطأ في المعالجة');
+        setMessages(error.message || 'An error occurred during processing');
         setIsLoading(false);
         return;
       }
 
       if (paymentIntent?.status === 'succeeded') {
-        setMessages('تم الاشتراك بنجاح!');
+        setMessages('Subscription successful!');
         setTimeout(() => {
           router.push('/account');
         }, 1500);
       }
     } catch (err) {
       console.error('❌ Unexpected error:', err);
-      setMessages('حدث خطأ غير متوقع');
+      setMessages('An unexpected error occurred');
       setIsLoading(false);
     }
   };
 
   // Loading states
   if (!stripe || !elements || isInitializing) {
-    return <div>جاري التحميل...</div>;
+    return <div>Loading...</div>;
   }
 
   return (
@@ -1683,7 +1683,7 @@ const Subscribe = () => {
         value={name} 
         onChange={(e) => setName(e.target.value)}
         required
-        placeholder="الاسم الكامل"
+        placeholder="Full Name"
       />
 
       {/* Stripe Card Element */}
@@ -1712,7 +1712,7 @@ const Subscribe = () => {
         type="submit"
         disabled={isLoading || !stripe || !clientSecret}
       >
-        {isLoading ? 'جاري معالجة الدفع...' : 'الاشتراك الآن'}
+        {isLoading ? 'Processing payment...' : 'Subscribe Now'}
       </button>
     </form>
   );
@@ -1723,10 +1723,10 @@ export default Subscribe;
 
 ---
 
-### 4️⃣ جلب اشتراكات العميل (Account)
+### 4️⃣ Fetch Customer Subscriptions (Account)
 
-**الموقع:** `/account`  
-**الـ API المستخدم:** `GET /api/subscriptions`
+**Location:** `/account`  
+**API Used:** `GET /api/subscriptions`
 
 ```tsx
 'use client';
@@ -1741,7 +1741,7 @@ interface Subscription {
   currentPeriodEnd: string;
   cancelAtPeriodEnd: boolean;
   currency: string;
-  // ... المزيد من الحقول
+  // ... more fields
 }
 
 const Account = () => {
@@ -1752,13 +1752,13 @@ const Account = () => {
     const fetchData = async () => {
       try {
         const response = await fetch('http://localhost:4242/api/subscriptions', {
-          credentials: 'include', // مهم للكوكيز
+          credentials: 'include', // Important for cookies
         });
         
         const data = await response.json();
         setSubscriptions(data.subscriptions || []);
       } catch (error) {
-        console.error('❌ خطأ في جلب الاشتراكات:', error);
+        console.error('❌ Error fetching subscriptions:', error);
       } finally {
         setLoading(false);
       }
@@ -1769,16 +1769,16 @@ const Account = () => {
 
   return (
     <div>
-      <h1>اشتراكاتي</h1>
+      <h1>My Subscriptions</h1>
       {subscriptions.map((subscription) => (
         <div key={subscription.id}>
-          <p>معرف الاشتراك: {subscription.id}</p>
-          <p>الحالة: {subscription.status}</p>
-          <p>العملة: {subscription.currency.toUpperCase()}</p>
-          <p>تاريخ التجديد: {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+          <p>Subscription ID: {subscription.id}</p>
+          <p>Status: {subscription.status}</p>
+          <p>Currency: {subscription.currency.toUpperCase()}</p>
+          <p>Renewal Date: {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
           
           <Link href={`/cancel?subscriptionId=${subscription.id}`}>
-            إلغاء الاشتراك
+            Cancel Subscription
           </Link>
         </div>
       ))}
@@ -1791,10 +1791,10 @@ export default Account;
 
 ---
 
-### 5️⃣ إلغاء الاشتراك (Cancel)
+### 5️⃣ Cancel Subscription (Cancel)
 
-**الموقع:** `/cancel`  
-**الـ API المستخدم:** `DELETE /api/subscriptions/:subscriptionId`
+**Location:** `/cancel`  
+**API Used:** `DELETE /api/subscriptions/:subscriptionId`
 
 ```tsx
 'use client';
@@ -1822,26 +1822,26 @@ const Cancel = () => {
           headers: {
             'Content-Type': 'application/json',
           },
-          credentials: 'include', // مهم للكوكيز
+          credentials: 'include', // Important for cookies
         }
       );
 
       const data = await response.json();
       console.log('Subscription canceled:', data);
 
-      // التحويل إلى صفحة الحساب
+      // Redirect to account page
       router.push('/account');
     } catch (error) {
-      console.error('❌ خطأ:', error);
-      setError('فشل في إلغاء الاشتراك');
+      console.error('❌ Error:', error);
+      setError('Failed to cancel subscription');
       setLoading(false);
     }
   };
 
   return (
     <div>
-      <h1>إلغاء الاشتراك</h1>
-      <p>هل أنت متأكد من رغبتك في إلغاء الاشتراك؟</p>
+      <h1>Cancel Subscription</h1>
+      <p>Are you sure you want to cancel your subscription?</p>
       
       {error && <div className="error">{error}</div>}
       
@@ -1849,11 +1849,11 @@ const Cancel = () => {
         onClick={handleCancelSubscription}
         disabled={loading}
       >
-        {loading ? 'جاري الإلغاء...' : 'تأكيد الإلغاء'}
+        {loading ? 'Canceling...' : 'Confirm Cancellation'}
       </button>
       
       <button onClick={() => router.push('/account')}>
-        إلغاء
+        Cancel
       </button>
     </div>
   );
@@ -1864,14 +1864,14 @@ export default Cancel;
 
 ---
 
-## 🔐 كود تأكيد الدفع مباشرة مع Stripe
+## 🔐 Payment Confirmation Code Directly with Stripe
 
-هذا هو الكود الأساسي الذي يتعامل مباشرة مع Stripe لتأكيد الدفع:
+This is the core code that interacts directly with Stripe to confirm payment:
 
 ```tsx
 import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 
-// داخل Component
+// Inside Component
 const stripe = useStripe();
 const elements = useElements();
 
@@ -1882,8 +1882,8 @@ const confirmPayment = async (clientSecret: string, cardholderName: string) => {
     throw new Error('Stripe not ready');
   }
 
-  // ⭐ هذا الكود يرسل بيانات البطاقة مباشرة إلى Stripe
-  // بيانات البطاقة لا تمر أبداً عبر الـ Backend الخاص بك
+  // ⭐ This code sends card data directly to Stripe
+  // Card data never passes through your Backend
   const { error, paymentIntent } = await stripe.confirmCardPayment(
     clientSecret,
     {
@@ -1897,18 +1897,18 @@ const confirmPayment = async (clientSecret: string, cardholderName: string) => {
   );
 
   if (error) {
-    // خطأ في الدفع (بطاقة مرفوضة، 3DS فاشل، إلخ)
+    // Payment error (card declined, 3DS failed, etc.)
     throw new Error(error.message);
   }
 
   if (paymentIntent?.status === 'succeeded') {
-    // الدفع نجح ✅
+    // Payment succeeded ✅
     return paymentIntent;
   }
 
   if (paymentIntent?.status === 'requires_action') {
-    // يتطلب إجراء إضافي (مثل 3D Secure)
-    // Stripe يتعامل مع هذا تلقائياً
+    // Requires additional action (like 3D Secure)
+    // Stripe handles this automatically
   }
 
   return paymentIntent;
@@ -1917,37 +1917,37 @@ const confirmPayment = async (clientSecret: string, cardholderName: string) => {
 
 ---
 
-## 📋 ملخص APIs المستخدمة في Frontend
+## 📋 Summary of APIs Used in Frontend
 
-| الصفحة | الـ API | الوصف |
-|--------|---------|-------|
-| `/register` | `POST /api/customers` | إنشاء عميل جديد |
-| `/prices` | `GET /api/config` | جلب الأسعار والمنتجات |
-| `/subscribe` | `POST /api/subscriptions` | إنشاء اشتراك |
-| `/subscribe` | `stripe.confirmCardPayment()` | تأكيد الدفع (مباشر مع Stripe) |
-| `/account` | `GET /api/subscriptions` | جلب اشتراكات العميل |
-| `/cancel` | `DELETE /api/subscriptions/:id` | إلغاء اشتراك |
+| Page | API | Description |
+|------|-----|-------------|
+| `/register` | `POST /api/customers` | Create new customer |
+| `/prices` | `GET /api/config` | Fetch prices and products |
+| `/subscribe` | `POST /api/subscriptions` | Create subscription |
+| `/subscribe` | `stripe.confirmCardPayment()` | Confirm payment (directly with Stripe) |
+| `/account` | `GET /api/subscriptions` | Fetch customer subscriptions |
+| `/cancel` | `DELETE /api/subscriptions/:id` | Cancel subscription |
 
 ---
 
-## ⚠️ نقاط مهمة للتكامل
+## ⚠️ Important Integration Points
 
-### 1. Credentials و Cookies
+### 1. Credentials and Cookies
 
 ```tsx
-// ✅ صحيح - يجب دائماً استخدام credentials: 'include'
+// ✅ Correct - always use credentials: 'include'
 fetch('http://localhost:4242/api/...', {
   credentials: 'include',
 });
 
-// ❌ خطأ - لن يرسل/يستقبل الكوكيز
+// ❌ Wrong - won't send/receive cookies
 fetch('http://localhost:4242/api/...');
 ```
 
 ### 2. Idempotency Key
 
 ```tsx
-// لمنع تكرار الطلبات (خاصة للمدفوعات)
+// To prevent duplicate requests (especially for payments)
 const idempotencyKey = `sub_${priceId}_${Date.now()}`;
 
 fetch('http://localhost:4242/api/subscriptions', {
@@ -1957,7 +1957,7 @@ fetch('http://localhost:4242/api/subscriptions', {
 });
 ```
 
-### 3. منع React Strict Mode من التكرار
+### 3. Preventing React Strict Mode Duplication
 
 ```tsx
 const subscriptionCreatedRef = useRef<boolean>(false);
@@ -1966,25 +1966,25 @@ useEffect(() => {
   if (subscriptionCreatedRef.current) return;
   subscriptionCreatedRef.current = true;
   
-  // الكود هنا يُنفذ مرة واحدة فقط
+  // Code here executes only once
 }, []);
 ```
 
-### 4. بطاقات الاختبار
+### 4. Test Cards
 
-| رقم البطاقة | الوصف |
-|-------------|-------|
-| `4242424242424242` | بطاقة ناجحة |
-| `4000002500003155` | تتطلب 3D Secure |
-| `4000000000000002` | بطاقة مرفوضة |
+| Card Number | Description |
+|-------------|-------------|
+| `4242424242424242` | Successful card |
+| `4000002500003155` | Requires 3D Secure |
+| `4000000000000002` | Declined card |
 
-**استخدم:**
-- أي تاريخ انتهاء مستقبلي (مثل 12/34)
-- أي CVC (مثل 123)
+**Use:**
+- Any future expiry date (e.g., 12/34)
+- Any CVC (e.g., 123)
 
 ---
 
-## 📦 Dependencies المطلوبة
+## 📦 Required Dependencies
 
 ```bash
 npm install @stripe/stripe-js @stripe/react-stripe-js
@@ -2002,13 +2002,12 @@ npm install @stripe/stripe-js @stripe/react-stripe-js
 
 ---
 
-## 📞 الدعم والتواصل
+## 📞 Support and Contact
 
-- **المؤلف:** El-khodary
-- **الإصدار:** 1.0.0
-- **الترخيص:** ISC
+- **Author:** El-khodary
+- **Version:** 1.0.0
+- **License:** ISC
 
 ---
 
-*آخر تحديث: يناير 2026*
-
+*Last Updated: January 2026*
