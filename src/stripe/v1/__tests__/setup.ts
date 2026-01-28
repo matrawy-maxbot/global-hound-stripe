@@ -1,0 +1,5 @@
+// إعداد متغيرات البيئة للاختبارات
+process.env.STRIPE_SECRET_KEY = 'sk_test_51Sry2XCmYExWw99qwauDWJe8ayYpo0NuDOEIr6DUeOwnhARHWKzc6mckgGueiVcqV94MQyRMumsa0hnQM9fsoZMo00jJlw2PAO';
+process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test_51Sry2XCmYExWw99qx33tkR2t2IbvRI1TXlbrLypCV2yn5AaFBl7JhS9NNe3HIEDYFUtIIRNlymZCmyRNcveeJQYR00XEbRkdBi';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_53adc966f98130b888daf215f44bf4eff75e5ec9927bdc50e09a2c8eaf1a36f0';
+process.env.NODE_ENV = 'test';
